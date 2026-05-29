@@ -1,53 +1,87 @@
 >>SOURCE FORMAT FREE
 
-
 IDENTIFICATION DIVISION.
 PROGRAM-ID. BANK.
 
 DATA DIVISION.
 WORKING-STORAGE SECTION.
+
 01 USER-CHOICE     PIC 9.
-01 BALANCE         PIC 9(4)V99 VALUE 100.
-01 BALANCE-DISPLAY PIC Z(4).99.
-01 AMOUNT          PIC 9(4)V99.
+01 EXIT-CHOICE     PIC X VALUE "N".
+
+01 BALANCE         PIC 9(5)V99 VALUE 100.
+01 AMOUNT          PIC 9(5)V99.
+
+01 BALANCE-DISPLAY PIC 9(5).99.
 
 PROCEDURE DIVISION.
+
 MAIN-PROCEDURE.
+    PERFORM UNTIL EXIT-CHOICE = "Y"
+        PERFORM SHOW-MENU
+        PERFORM GET-CHOICE
+        PERFORM PROCESS-CHOICE
+    END-PERFORM
 
-       DISPLAY "====================".
-       DISPLAY "   MINI COBOL BANK  ".
-       DISPLAY "====================".
-       DISPLAY "1. Show Balance".
-       DISPLAY "2. Deposit Money".
-       DISPLAY "3. Withdraw Money".
-       DISPLAY "4. Exit".
-       DISPLAY " ".
-       DISPLAY "Enter choice: ".
+    STOP RUN.
 
-       ACCEPT USER-CHOICE.
 
-       DISPLAY "You selected: " USER-CHOICE.
-       
-       EVALUATE USER-CHOICE
-           WHEN 1
-               MOVE BALANCE TO BALANCE-DISPLAY
-               DISPLAY "Balance: " BALANCE-DISPLAY
-           WHEN 2
-               DISPLAY "Enter amount to deposit: "
-               ACCEPT AMOUNT
-               ADD AMOUNT TO BALANCE
-               MOVE BALANCE TO BALANCE-DISPLAY
-               DISPLAY "Balance: " BALANCE-DISPLAY
-           WHEN 3
-               DISPLAY "Enter amount to withdraw: "
-               ACCEPT AMOUNT
-               IF AMOUNT > BALANCE
-                   DISPLAY "Not enough money."
-               ELSE
-                   SUBTRACT AMOUNT FROM BALANCE
-                   MOVE BALANCE TO BALANCE-DISPLAY
-                   DISPLAY "Balance: " BALANCE-DISPLAY
-               END-IF
-       END-EVALUATE
+SHOW-MENU.
+    DISPLAY " ".
+    DISPLAY "====================".
+    DISPLAY "   MINI COBOL BANK  ".
+    DISPLAY "====================".
+    DISPLAY "1. Show Balance".
+    DISPLAY "2. Deposit Money".
+    DISPLAY "3. Withdraw Money".
+    DISPLAY "4. Exit".
+    DISPLAY " ".
+    DISPLAY "Enter choice: ".
 
-       STOP RUN.
+
+GET-CHOICE.
+    ACCEPT USER-CHOICE.
+
+
+PROCESS-CHOICE.
+    IF USER-CHOICE = 1
+        PERFORM SHOW-BALANCE
+
+    ELSE IF USER-CHOICE = "2"
+        PERFORM DEPOSIT
+
+    ELSE IF USER-CHOICE = "3"
+        PERFORM WITHDRAW
+
+    ELSE IF USER-CHOICE = "4"
+        MOVE "Y" TO EXIT-CHOICE
+        DISPLAY "Farewell."
+
+    ELSE
+        DISPLAY "Invalid input."
+    END-IF.
+
+
+SHOW-BALANCE.
+    MOVE BALANCE TO BALANCE-DISPLAY
+    DISPLAY "Balance: " BALANCE-DISPLAY.
+
+
+DEPOSIT.
+    DISPLAY "Enter amount to deposit: "
+    ACCEPT AMOUNT
+
+    ADD AMOUNT TO BALANCE
+    PERFORM SHOW-BALANCE.
+
+
+WITHDRAW.
+    DISPLAY "Enter amount to withdraw: "
+    ACCEPT AMOUNT
+
+    IF AMOUNT > BALANCE
+        DISPLAY "Not enough money."
+    ELSE
+        SUBTRACT AMOUNT FROM BALANCE
+        PERFORM SHOW-BALANCE
+    END-IF.
